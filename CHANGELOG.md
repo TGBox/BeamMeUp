@@ -9,6 +9,8 @@
 - 2026-12-10 (1c9c842): fix: fix markdownlint errors in README.md
 - Effektmodus für Acrobat Reader: Eingangseffekte Verblassen, Wischen, Zoomen und Hereinfliegen, Drehen und Bewegungspfade als flüssige Animation (`animate`), Klick-Trigger als ein- und ausblendbare Ebenen (`ocgx2`).
 
+- PyInstaller-Spec `BeamMeUp.spec` für eine Windows-.exe mit App-Icon; Themes und python-pptx-Vorlagen werden mitgepackt, pdflatex läuft ohne Konsolenfenster.
+
 - Beamer-Theme `webcur` im Stil des data-al Design Systems (Teal-Palette, Nunito, Logo, Titelseite); Option „Folientitel im Beamer-Stil“ erzeugt Titelseite und Titelzeilen aus den Platzhaltern.
 
 ## SemVer v0.1.0

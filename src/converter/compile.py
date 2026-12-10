@@ -34,6 +34,9 @@ def compile_pdf(tex_path: Path, runs: int = 2, timeout: int = 300) -> CompileOut
             capture_output=True,
             timeout=timeout,
             check=False,
+            stdin=subprocess.DEVNULL,
+            # No console window flashing up when run from the windowed .exe.
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         if process.returncode != 0:
             success = False

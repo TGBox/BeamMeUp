@@ -61,6 +61,15 @@ erscheint (Paket `animate`). Klick-Trigger blenden Ebenen ein und aus (Paket
 `ocgx2`), dafür entsteht kein zusätzlicher Klickschritt. Viewer ohne JavaScript
 zeigen den Endzustand der Animation. MiKTeX installiert `animate` und `ocgx2`
 beim ersten Kompilieren nach.
+## Windows-Programm (.exe) bauen
+
+```powershell
+uv run build BeamMeUp.spec --noconfirm
+```
+
+Das Ergebnis liegt in `dist/BeamMeUp/BeamMeUp.exe` (mit dem Icon aus
+`assets/BeamMeUp.ico`). Der ganze Ordner `dist/BeamMeUp` wird weitergegeben;
+auf dem Zielrechner muss MiKTeX installiert sein, damit PDFs erstellt werden können.
 
 ## Framework
 
