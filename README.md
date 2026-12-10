@@ -36,6 +36,14 @@ standardmäßig im Ordner `<name>_beamer` neben der Präsentation. Danach lassen
 und PDF direkt öffnen oder (im Präsentermodus, falls installiert) mit pdfpc präsentieren.
 Unter **Ansicht** gibt es das dunkle Design und den Vollbildmodus (F11).
 
+## Themes
+
+Neben den Standard-Themes von Beamer bringt BeamMeUp das Theme **webcur** mit
+(Farben, Schrift Nunito, Radien und Logo aus dem data-al Design System). Für den
+vollen Effekt „Folientitel im Beamer-Stil“ aktivieren (Kommandozeile:
+`--theme webcur --beamer-titel`): Dann werden Folientitel zur Titelzeile des Themes und
+die Titelfolie zur webcur-Titelseite. Theme-Datei und Logos werden neben die .tex-Datei kopiert.
+
 ## Modi
 
 | Modus | Viewer | Inhalt |

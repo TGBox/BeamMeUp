@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--ausgeblendete", action="store_true", help="Ausgeblendete Folien übernehmen"
     )
+    parser.add_argument("--theme", default="default", help="Beamer-Theme, z. B. webcur oder Madrid")
     parser.add_argument(
         "--beamer-titel",
         action="store_true",
@@ -34,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
         mode=Mode(args.modus),
         include_hidden_slides=args.ausgeblendete,
         use_frame_titles=args.beamer_titel,
+        beamer_theme=args.theme,
     )
     result = convert(args.pptx, target, options)
     print(f"LaTeX-Datei geschrieben: {result.tex_path}")

@@ -1,0 +1,122 @@
+% Beamer theme in the style of webcur (data-al design system).
+% Colors, font and radii follow the tokens of @data-al/design-system (src/tokens.ts).
+% Options: logo=true|false (default true) shows the webcur logo in the footline.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemewebcur}[2026/12/10 webcur Beamer theme]
+
+\RequirePackage{tikz}
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=webcur,prefix=webcur@}
+\DeclareBoolOption[true]{logo}
+\ProcessKeyvalOptions*
+
+% ---------------------------------------------------------------- colors
+\definecolor{webcurTeal50}{HTML}{ECF5F5}
+\definecolor{webcurTeal100}{HTML}{D3E8E9}
+\definecolor{webcurTeal200}{HTML}{8CC2C3}
+\definecolor{webcurTeal300}{HTML}{66ABAD}
+\definecolor{webcurTeal600}{HTML}{156D6F}
+\definecolor{webcurTeal700}{HTML}{105C5E}
+\definecolor{webcurTeal900}{HTML}{054344}
+\definecolor{webcurGray50}{HTML}{F4F6F6}
+\definecolor{webcurGray200}{HTML}{CCD0D4}
+\definecolor{webcurGray500}{HTML}{54515A}
+\definecolor{webcurGray900}{HTML}{1C1B1F}
+\definecolor{webcurRed600}{HTML}{C31330}
+\definecolor{webcurAmber100}{HTML}{FFF9C4}
+\definecolor{webcurAmber600}{HTML}{BD780C}
+
+\setbeamercolor{normal text}{fg=webcurGray900,bg=white}
+\setbeamercolor{structure}{fg=webcurTeal600}
+\setbeamercolor{alerted text}{fg=webcurRed600}
+\setbeamercolor{example text}{fg=webcurTeal700}
+\setbeamercolor{frametitle}{fg=webcurTeal900}
+\setbeamercolor{title}{fg=webcurTeal900}
+\setbeamercolor{subtitle}{fg=webcurGray500}
+\setbeamercolor{author}{fg=webcurGray900}
+\setbeamercolor{institute}{fg=webcurGray500}
+\setbeamercolor{date}{fg=webcurGray500}
+\setbeamercolor{section in toc}{fg=webcurTeal900}
+\setbeamercolor{footline}{fg=webcurGray500}
+\setbeamercolor{page number in head/foot}{fg=white,bg=webcurTeal600}
+\setbeamercolor{item}{fg=webcurTeal600}
+\setbeamercolor{subitem}{fg=webcurTeal300}
+\setbeamercolor{subsubitem}{fg=webcurTeal200}
+\setbeamercolor{block title}{fg=webcurTeal700,bg=webcurTeal100}
+\setbeamercolor{block body}{fg=webcurGray900,bg=webcurTeal50}
+\setbeamercolor{block title alerted}{fg=webcurRed600,bg=webcurRed600!12}
+\setbeamercolor{block body alerted}{fg=webcurGray900,bg=webcurRed600!5}
+\setbeamercolor{block title example}{fg=webcurAmber600,bg=webcurAmber100}
+\setbeamercolor{block body example}{fg=webcurGray900,bg=webcurAmber100!40}
+
+% ---------------------------------------------------------------- fonts
+% Nunito as in the design system (MiKTeX installs the package on first use).
+% nunito.sty only sets \rmdefault; Beamer uses the sans serif family, and
+% packages loaded later (e.g. lmodern) may reset both, hence AtBeginDocument.
+\IfFileExists{nunito.sty}{%
+  \RequirePackage[lining]{nunito}%
+  \edef\webcur@font{\rmdefault}%
+  \AtBeginDocument{\let\sfdefault\webcur@font\let\rmdefault\webcur@font\normalfont}%
+}{\PackageWarning{beamerthemewebcur}{Nunito not installed, using the default sans serif}}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{title}{size=\huge,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeamerfont{footline}{size=\tiny}
+\setbeamerfont{block title}{series=\bfseries}
+
+% ---------------------------------------------------------------- elements
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\fill[webcurTeal600,rounded corners=0.6pt] (0,0) rectangle (0.75ex,0.75ex);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\fill[webcurTeal300] (0,0) circle (0.3ex);}}
+\setbeamertemplate{itemize subsubitem}{\raisebox{0.25ex}{\tikz\draw[webcurTeal200,line width=0.4pt] (0,0) circle (0.25ex);}}
+\setbeamertemplate{enumerate item}{\usebeamercolor[fg]{item}\bfseries\insertenumlabel.}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{section in toc}[square]
+
+% Brand element: the teal rail on the left edge of every slide.
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[webcurTeal600] (current page.north west) rectangle ([xshift=0.18cm]current page.south west);
+  \end{tikzpicture}}
+
+\setbeamertemplate{frametitle}{%
+  \vskip0.25cm
+  \hskip0.1cm\begin{minipage}{\dimexpr\textwidth-0.1cm}
+    \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
+    \ifx\insertframesubtitle\@empty\else\\[-0.1em]{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{subtitle}\small\insertframesubtitle}\fi
+  \end{minipage}
+  \vskip0.12cm
+  {\color{webcurGray200}\hrule height 0.4pt}
+  \vskip0.1cm}
+
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{%
+    \hskip0.55cm
+    \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+    \raisebox{0.2cm}{\insertshorttitle}%
+    \hfill
+    \ifwebcur@logo\raisebox{0.17cm}{\includegraphics[height=0.22cm]{webcur-logo}}\hskip0.25cm\fi
+    \raisebox{0.13cm}{\tikz\node[fill=webcurTeal600,text=white,rounded corners=2pt,inner sep=2pt,minimum width=0.55cm,font=\tiny\bfseries]{\insertframenumber};}%
+    \hskip0.35cm}}
+
+% Title slide: wide teal rail with the white logo, title block on the right.
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[webcurTeal600] (current page.north west) rectangle ([xshift=0.3\paperwidth]current page.south west);
+    \fill[webcurTeal200] ([xshift=0.3\paperwidth]current page.north west) rectangle ([xshift=0.3\paperwidth+0.12cm]current page.south west);
+    \ifwebcur@logo
+      \node[anchor=center] at ([xshift=0.15\paperwidth]current page.west) {\includegraphics[width=0.22\paperwidth]{webcur-logo-weiss}};
+    \fi
+    \node[anchor=west,text width=0.58\paperwidth,align=left]
+      at ([xshift=0.36\paperwidth]current page.west) {%
+        {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+        \ifx\insertsubtitle\@empty\else
+          \vskip0.3cm{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+        \fi
+        \vskip0.45cm{\color{webcurTeal200}\rule{2cm}{1.5pt}}\par\vskip0.25cm
+        {\usebeamercolor[fg]{author}\small\insertauthor\par}
+        {\usebeamercolor[fg]{date}\footnotesize\insertdate\par}};
+  \end{tikzpicture}}
+
+\mode<all>

@@ -99,6 +99,8 @@ class SlideContext:
     slide_width_cm: float
     slide_height_cm: float
     title: str | None = None
+    title_page_title: str | None = None
+    title_page_subtitle: str | None = None
     blocks: list[str] = field(default_factory=list)
     media_count: int = 0
 
@@ -150,6 +152,17 @@ class ShapeConverter:
                 and not self.ctx.plan.is_animated(shape.shape_id)
             ):
                 self.ctx.title = self.ctx.text.inline(shape, self.ctx.slide.part, sized=False)
+                return
+            if (
+                kind in (PP_PLACEHOLDER.CENTER_TITLE, PP_PLACEHOLDER.SUBTITLE)
+                and self.ctx.options.use_frame_titles
+                and not self.ctx.plan.is_animated(shape.shape_id)
+            ):
+                text = self.ctx.text.inline(shape, self.ctx.slide.part, sized=False)
+                if kind == PP_PLACEHOLDER.CENTER_TITLE:
+                    self.ctx.title_page_title = text
+                else:
+                    self.ctx.title_page_subtitle = text
                 return
         shape_type = shape.shape_type
         if shape_type == MSO_SHAPE_TYPE.GROUP:
@@ -254,7 +267,7 @@ class ShapeConverter:
         )
         anchor = {"ctr": "c", "b": "b"}.get(get("anchor", "t"), "t")
         body = (
-            f"\\begin{{minipage}}[t][{inner.h}cm][{anchor}]{{{inner.w}cm}}\n"
+            f"\\begin{{minipage}}[t][{inner.h}cm][{anchor}]{{{inner.w}cm}}\\raggedright\n"
             f"{body}\n\\end{{minipage}}"
         )
         return inner, body
