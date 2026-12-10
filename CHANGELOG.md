@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.1.2
+
+- 2026-12-10 (c55a959): feat: add icon file
+
 ## SemVer v0.1.1
 
-- 2026-12-10 (edcfcc5): fix: fix markdownlint errors in README.md
+- 2026-12-10 (1c9c842): fix: fix markdownlint errors in README.md
 
 ## SemVer v0.1.0
 

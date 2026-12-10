@@ -1,6 +1,6 @@
 [project]
 name = "BeamMeUp"
-version = "0.1.1"
+version = "0.1.2"
 description = "A python based app to convert PowerPoint presentations into LaTeX beamer presentations."
 requires-python = ">=3.11"
 authors = [
