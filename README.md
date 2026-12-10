@@ -56,6 +56,16 @@ Was sich nicht exakt umsetzen lässt, wird angenähert und als Hinweis ausgegebe
 (auch als `% BeamMeUp:`-Kommentar am Ende der .tex-Datei). Zum Kompilieren wird
 `pdflatex` aus MiKTeX oder TeX Live benötigt.
 
+## Windows-Programm (.exe) bauen
+
+```powershell
+uv run build BeamMeUp.spec --noconfirm
+```
+
+Das Ergebnis liegt in `dist/BeamMeUp/BeamMeUp.exe` (mit dem Icon aus
+`assets/BeamMeUp.ico`). Der ganze Ordner `dist/BeamMeUp` wird weitergegeben;
+auf dem Zielrechner muss MiKTeX installiert sein, damit PDFs erstellt werden können.
+
 ## Framework
 
 Dieses Projekt verwendet **PySide6**.

@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- PyInstaller-Spec `BeamMeUp.spec` für eine Windows-.exe mit App-Icon; Themes und python-pptx-Vorlagen werden mitgepackt, pdflatex läuft ohne Konsolenfenster.
+
 - Beamer-Theme `webcur` im Stil des data-al Design Systems (Teal-Palette, Nunito, Logo, Titelseite); Option „Folientitel im Beamer-Stil“ erzeugt Titelseite und Titelzeilen aus den Platzhaltern.
 
 - Desktop-GUI: Datei per Drag & Drop oder Dialog, Modus und Theme wählen, Umwandeln im Hintergrund mit Fortschritt und Hinweisliste, PDF erstellen, Ordner/PDF öffnen, mit pdfpc präsentieren, helles/dunkles Design, Vollbild (F11), gespeicherte Einstellungen.
