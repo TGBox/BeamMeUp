@@ -274,6 +274,7 @@ def make_text_case(target: Path) -> None:
         ("Dritte Ebene A.1.a", 2),
         ("Erste Ebene, Punkt B", 0),
         ("Sonderzeichen: & % $ # _ { } ~ ^ \\ äöü ß €", 0),
+        ("Symbole: → ⇄ ✓ ≤ α Ω – „Zitat“ 🐍", 0),
     ]:
         paragraph = frame.add_paragraph()
         paragraph.text = text

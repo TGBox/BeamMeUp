@@ -145,6 +145,7 @@ class ShapeConverter:
                 return
             if (
                 kind == PP_PLACEHOLDER.TITLE
+                and self.ctx.options.use_frame_titles
                 and self.ctx.title is None
                 and not self.ctx.plan.is_animated(shape.shape_id)
             ):
@@ -169,7 +170,10 @@ class ShapeConverter:
         elif shape_type == MSO_SHAPE_TYPE.LINE or shape._element.tag == qn("p:cxnSp"):
             self._line(shape, transform)
         elif shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE and not shape.is_placeholder:
-            self._autoshape(shape, transform)
+            if self._is_plain_text_box(shape):
+                self._textbox(shape, transform)
+            else:
+                self._autoshape(shape, transform)
         elif getattr(shape, "has_text_frame", False) and shape.has_text_frame:
             self._textbox(shape, transform)
         elif shape_type == MSO_SHAPE_TYPE.GRAPHIC_FRAME or shape._element.tag == qn(
@@ -184,7 +188,11 @@ class ShapeConverter:
     # ---------------------------------------------------------- placement
     def _place(self, shape, box: Box, content: str) -> None:
         """Add content, honoring visibility and motion animations of the shape."""
-        content = self.ctx.links.wrap(self._click(shape), self.ctx.slide.part, content)
+        # Link commands cannot take paragraphs as argument, so box the content first.
+        box_ref = r"\usebox{\bmulinkbox}"
+        linked = self.ctx.links.wrap(self._click(shape), self.ctx.slide.part, box_ref)
+        if linked != box_ref:
+            content = f"\\begin{{lrbox}}{{\\bmulinkbox}}{content}\\end{{lrbox}}{linked}"
         plan = self.ctx.plan
         first, hidden = plan.visibility((shape.shape_id, None))
         last = None if hidden is None else hidden - 1
@@ -215,19 +223,60 @@ class ShapeConverter:
         return None if nv is None else nv.find(qn("a:hlinkClick"))
 
     # --------------------------------------------------------------- text
-    def _textbox(self, shape, transform: Transform) -> None:
+    def _textbox(self, shape, transform: Transform, default_color: str | None = None) -> None:
         if not shape.text_frame.text.strip():
             return
         box = transform.box(shape)
         kind = shape.placeholder_format.type if shape.is_placeholder else None
-        body = self.ctx.text.frame(shape, self.ctx.slide.part, self.ctx.plan)
+        body = self.ctx.text.frame(shape, self.ctx.slide.part, self.ctx.plan, default_color)
         if kind in _TITLE_TYPES:
             body = rf"{{\usebeamerfont{{title}}\usebeamercolor[fg]{{title}}{body}}}"
         elif kind == PP_PLACEHOLDER.SUBTITLE:
             body = rf"{{\usebeamerfont{{subtitle}}{body}}}"
-        self._place(shape, box, body)
+        inner, body = self._text_area(shape, box, body)
+        self._place(shape, inner, body)
+
+    @staticmethod
+    def _text_area(shape, box: Box, body: str) -> tuple[Box, str]:
+        """Apply the text frame's insets and vertical anchor to a text body."""
+        body_pr = shape.text_frame._txBody.find(qn("a:bodyPr"))
+        get = body_pr.get if body_pr is not None else (lambda _key, default=None: default)
+        factor = box.w / max((shape.width or 1) / EMU_PER_CM, 0.001)
+        left = int(get("lIns", 91440)) / EMU_PER_CM * factor
+        right = int(get("rIns", 91440)) / EMU_PER_CM * factor
+        top = int(get("tIns", 45720)) / EMU_PER_CM * factor
+        bottom = int(get("bIns", 45720)) / EMU_PER_CM * factor
+        inner = Box(
+            round(box.x + left, 3),
+            round(box.y + top, 3),
+            round(max(box.w - left - right, 0.1), 3),
+            round(max(box.h - top - bottom, 0.1), 3),
+        )
+        anchor = {"ctr": "c", "b": "b"}.get(get("anchor", "t"), "t")
+        body = (
+            f"\\begin{{minipage}}[t][{inner.h}cm][{anchor}]{{{inner.w}cm}}\n"
+            f"{body}\n\\end{{minipage}}"
+        )
+        return inner, body
 
     # ------------------------------------------------------------- shapes
+    def _is_plain_text_box(self, shape) -> bool:
+        """A rectangle without visible fill or outline is just text on the slide."""
+        if shape.auto_shape_type != MSO_AUTO_SHAPE_TYPE.RECTANGLE or not shape.has_text_frame:
+            return False
+        sp_pr = shape._element.spPr
+        style = shape._element.find(qn("p:style"))
+        line = sp_pr.find(qn("a:ln"))
+        no_fill = sp_pr.find(qn("a:noFill")) is not None or (
+            sp_pr.find(qn("a:solidFill")) is None
+            and sp_pr.find(qn("a:gradFill")) is None
+            and style is None
+        )
+        no_line = (line is not None and line.find(qn("a:noFill")) is not None) or (
+            line is None and style is None
+        )
+        return no_fill and no_line
+
     def _autoshape(self, shape, transform: Transform) -> None:
         box = transform.box(shape)
         theme = self.ctx.theme
@@ -235,6 +284,13 @@ class ShapeConverter:
         if geometry is None:
             self.ctx.report.warn(f"Form '{shape.name}' wird als Rechteck dargestellt.")
             geometry = "rectangle"
+        if shape.auto_shape_type == MSO_AUTO_SHAPE_TYPE.ROUNDED_RECTANGLE:
+            adjustment = 16667
+            guide = shape._element.find(".//" + qn("a:gd"))
+            if guide is not None and guide.get("fmla", "").startswith("val "):
+                adjustment = int(guide.get("fmla")[4:])
+            radius = adjustment / 100000 * min(box.w, box.h)
+            geometry = f"rectangle, rounded corners={radius:.3f}cm"
         sp_pr = shape._element.spPr
         fill = None
         if sp_pr.find(qn("a:noFill")) is None:
@@ -247,10 +303,7 @@ class ShapeConverter:
             stroke = theme.from_element(line) if line is not None else None
             stroke = stroke or _style_color(shape, "lnRef", theme)
         font_color = _style_color(shape, "fontRef", theme)
-        text = ""
-        if shape.has_text_frame:
-            text = self.ctx.text.inline(shape, self.ctx.slide.part, font_color)
-        options = [geometry, "inner sep=2pt", "align=center"]
+        options = [geometry, "inner sep=0pt"]
         definitions = []
         for key, value in (("fill", fill), ("draw", stroke)):
             if value:
@@ -269,17 +322,17 @@ class ShapeConverter:
             ]
         else:
             options += [f"minimum width={box.w}cm", f"minimum height={box.h}cm"]
-            options.append(f"text width={max(box.w - 0.2, 0.1):.3f}cm")
         if "regular polygon" in geometry or "diamond" in geometry:
             options = [o for o in options if not o.startswith("minimum height")]
-            options = [o for o in options if not o.startswith("text width")]
             options.append(f"minimum size={min(box.w, box.h)}cm")
         tikz = (
             "".join(d + "%\n" for d in definitions) + "\\begin{tikzpicture}\n"
-            f"\\node[{', '.join(options)}] {{{text}}};\n"
+            f"\\node[{', '.join(options)}] {{}};\n"
             "\\end{tikzpicture}"
         )
         self._place(shape, box, tikz)
+        if shape.has_text_frame and shape.text_frame.text.strip():
+            self._textbox(shape, transform, font_color)
 
     def _line(self, shape, transform: Transform) -> None:
         box = transform.box(shape)

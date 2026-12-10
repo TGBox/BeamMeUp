@@ -137,7 +137,7 @@ class TextConverter:
             return "itemize"
         return None
 
-    def frame(self, shape, part, plan: AnimationPlan) -> str:
+    def frame(self, shape, part, plan: AnimationPlan, default_color: str | None = None) -> str:
         """Full text of a shape: plain paragraphs and nested lists with overlays."""
         lines: list[str] = []
         stack: list[str] = []  # open list environments, one per level
@@ -148,7 +148,7 @@ class TextConverter:
 
         for index, paragraph in enumerate(shape.text_frame.paragraphs):
             size = self.default_size(shape, paragraph.level)
-            content = self.paragraph_content(paragraph, part, default_size=size)
+            content = self.paragraph_content(paragraph, part, default_color, size)
             spec = plan.spec((shape.shape_id, index))
             kind = self._bullet_kind(paragraph, shape)
             if kind is None:
@@ -172,6 +172,10 @@ class TextConverter:
                 stack.append(kind)
                 lines.append(rf"\begin{{{kind}}}")
             item = rf"\item<{spec}>" if spec else r"\item"
+            ppr = paragraph._p.find(qn("a:pPr"))
+            char = ppr.find(qn("a:buChar")) if ppr is not None else None
+            if kind == "itemize" and char is not None and char.get("char"):
+                item += f"[{{{escape(char.get('char'))}}}]"
             lines.append(f"{item} {content}")
         close_to(0)
         return "\n".join(lines)
