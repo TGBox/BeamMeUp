@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller spec for the BeamMeUp desktop app.
 # Build on Windows with:  uv run build BeamMeUp.spec --noconfirm
-# Result: dist/BeamMeUp/BeamMeUp.exe
+# Result: dist/BeamMeUp.exe
 
 from pathlib import Path
 
@@ -36,8 +36,9 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
+    a.binaries,
+    a.datas,
     [],
-    exclude_binaries=True,
     name="BeamMeUp",
     icon=str(ICON),
     console=False,
@@ -45,12 +46,6 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-)
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.datas,
-    strip=False,
-    upx=False,
-    name="BeamMeUp",
+    upx_exclude=[],
+    runtime_tmpdir=None,
 )
