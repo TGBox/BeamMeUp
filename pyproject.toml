@@ -7,7 +7,9 @@ authors = [
     { name = "Daniel Rösch", email = "daniel.roesch91@gmail.com" }
 ]
 dependencies = [
+    "pillow>=13.0.0",
     "pyside6",
+    "python-pptx>=1.0.2",
 ]
 
 [project.scripts]
@@ -15,6 +17,7 @@ BeamMeUp = "src.main:main"
 main = "src.main:main"
 test = "pytest:main"
 build = "src.build:main"
+convert = "src.converter.cli:main"
 format = "src.tools:format_code"
 lint = "src.tools:lint_code"
 
