@@ -49,13 +49,18 @@ die Titelfolie zur webcur-Titelseite. Theme-Datei und Logos werden neben die .te
 | Modus | Viewer | Inhalt |
 | --- | --- | --- |
 | `presenter` (Standard) | pdfpc (`pdfpc --notes=right vortrag.pdf`) | Notizen auf dem zweiten Bildschirm, Übergänge, Videos |
-| `effects` | Acrobat Reader | Wie `presenter` ohne Notizen; flüssige Animationen und Klick-Trigger folgen |
+| `effects` | Acrobat Reader | Wie `presenter` ohne Notizen, dazu flüssige Animationen (Verblassen, Wischen, Zoomen, Hereinfliegen, Drehen, Bewegungspfade) und Klick-Trigger |
 | `compatible` | jeder PDF-Viewer | Nur Overlays und Links |
 
 Was sich nicht exakt umsetzen lässt, wird angenähert und als Hinweis ausgegeben
 (auch als `% BeamMeUp:`-Kommentar am Ende der .tex-Datei). Zum Kompilieren wird
 `pdflatex` aus MiKTeX oder TeX Live benötigt.
 
+Im Effektmodus spielt jede Animation einmal ab, sobald die Folie im Acrobat Reader
+erscheint (Paket `animate`). Klick-Trigger blenden Ebenen ein und aus (Paket
+`ocgx2`), dafür entsteht kein zusätzlicher Klickschritt. Viewer ohne JavaScript
+zeigen den Endzustand der Animation. MiKTeX installiert `animate` und `ocgx2`
+beim ersten Kompilieren nach.
 ## Windows-Programm (.exe) bauen
 
 ```powershell
@@ -72,7 +77,7 @@ Dieses Projekt verwendet **PySide6**.
 
 ## Projektstruktur
 
-```
+```text
 BeamMeUp/
 ├── src/
 │   ├── __init__.py

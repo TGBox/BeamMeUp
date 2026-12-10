@@ -73,7 +73,10 @@ def test_compiles_to_pdf(fixtures: dict[str, Path], tmp_path: Path, case: str, m
     result = convert(fixtures[case], tmp_path, ConversionOptions(mode=mode))
     outcome = compile_pdf(result.tex_path)
     assert outcome.success, outcome.log_path.read_text("latin-1")[-3000:]
-    assert outcome.pages == EXPECTED_PAGES[case]
+    expected = EXPECTED_PAGES[case]
+    if mode == Mode.EFFECTS and case == "interaction":
+        expected -= 1  # the click trigger toggles a layer instead of adding a step
+    assert outcome.pages == expected
 
 
 def test_unicode_symbols_are_declared() -> None:
@@ -103,3 +106,27 @@ def test_webcur_theme_compiles(fixtures: dict[str, Path], tmp_path: Path) -> Non
     outcome = compile_pdf(result.tex_path)
     assert outcome.success, outcome.log_path.read_text("latin-1")[-3000:]
     assert outcome.pages == EXPECTED_PAGES["text"]
+
+
+def test_effects_mode_animations(fixtures: dict[str, Path], tmp_path: Path) -> None:
+    options = ConversionOptions(mode=Mode.EFFECTS)
+    result = convert(fixtures["animations"], tmp_path, options)
+    source = result.tex_path.read_text(encoding="utf-8")
+    assert r"\usepackage{animate}" in source
+    # fade + wipe (slide 1), spin + motion path (slide 3; shape and its text each)
+    assert source.count(r"\begin{animateinline}") == 6
+    assert "transparency group" in source  # fade
+    assert r"\clip" in source  # wipe
+    assert "rotate=" in source  # spin
+    assert not [w for w in result.warnings if "Verblassen" in w.message]
+    assert not [w for w in result.warnings if "Sprung zur Endposition" in w.message]
+
+
+def test_effects_mode_trigger(fixtures: dict[str, Path], tmp_path: Path) -> None:
+    options = ConversionOptions(mode=Mode.EFFECTS)
+    result = convert(fixtures["interaction"], tmp_path, options)
+    source = result.tex_path.read_text(encoding="utf-8")
+    assert r"\usepackage{ocgx2}" in source
+    assert r"\begin{ocg}" in source
+    assert r"\setocgs{}" in source
+    assert not [w for w in result.warnings if "Klick-Trigger" in w.message]

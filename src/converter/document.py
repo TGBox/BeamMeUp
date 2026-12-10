@@ -73,6 +73,14 @@ def _preamble(ratio: int, options: ConversionOptions) -> str:
     ]
     if options.mode != Mode.COMPATIBLE:
         lines.append(r"\usepackage{multimedia}")
+    if options.mode == Mode.EFFECTS:
+        lines += [
+            "% Effektmodus: Animationen und Klick-Trigger brauchen Acrobat Reader.",
+            r"\usepackage{animate}",
+            r"\usepackage{ocgx2}",
+            r"\newsavebox{\bmuanimbox}",
+            r"\newsavebox{\bmutriggerbox}",
+        ]
     if options.mode == Mode.PRESENTER:
         lines += [
             r"\usepackage{pgfpages}",
@@ -177,12 +185,6 @@ def convert(
     text = TextConverter(theme, links, font_scale, default_style)
     sections = _sections(presentation)
 
-    if options.mode == Mode.EFFECTS:
-        report.warn(
-            "Effektmodus: flüssige Animationen und Klick-Trigger folgen in einer späteren "
-            "Version, bis dahin wie im Präsentermodus."
-        )
-
     body: list[str] = []
     document_title: str | None = None
     for done, (number, slide) in enumerate(slides):
@@ -192,7 +194,7 @@ def convert(
         section = sections.get(str(slide.slide_id))
         if section is not None:
             body.append(f"\\section{{{escape(section)}}}")
-        plan = build_plan(slide, report)
+        plan = build_plan(slide, report, options.mode)
         context = SlideContext(
             number=number,
             slide=slide,
