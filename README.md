@@ -62,7 +62,7 @@ Dieses Projekt verwendet **PySide6**.
 
 ## Projektstruktur
 
-```
+```text
 BeamMeUp/
 ├── src/
 │   ├── __init__.py
