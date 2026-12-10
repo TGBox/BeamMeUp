@@ -1,8 +1,12 @@
 # Changelog
 
+## SemVer v0.1.4
+
+- 2026-12-10 (cf65ac5): fix: fix spec file to build a standalone exe
+
 ## SemVer v0.1.3
 
-- 2026-12-10 (65b188e): fix: fix markdownlint error in README.md
+- 2026-12-10 (12a979f): fix: fix markdownlint error in README.md
 
 ## SemVer v0.1.2
 

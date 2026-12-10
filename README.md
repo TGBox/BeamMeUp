@@ -68,9 +68,9 @@ beim ersten Kompilieren nach.
 uv run build BeamMeUp.spec --noconfirm
 ```
 
-Das Ergebnis liegt in `dist/BeamMeUp/BeamMeUp.exe` (mit dem Icon aus
-`assets/BeamMeUp.ico`). Der ganze Ordner `dist/BeamMeUp` wird weitergegeben;
-auf dem Zielrechner muss MiKTeX installiert sein, damit PDFs erstellt werden können.
+Das Ergebnis liegt als eigenständige Datei in `dist/BeamMeUp.exe` (mit dem Icon aus
+`assets/BeamMeUp.ico`). Sie kann direkt weitergegeben werden; auf dem Zielrechner
+muss MiKTeX installiert sein, damit PDFs erstellt werden können.
 
 ## Framework
 
