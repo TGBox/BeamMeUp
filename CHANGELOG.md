@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Effektmodus für Acrobat Reader: Eingangseffekte Verblassen, Wischen, Zoomen und Hereinfliegen, Drehen und Bewegungspfade als flüssige Animation (`animate`), Klick-Trigger als ein- und ausblendbare Ebenen (`ocgx2`).
+
 - Beamer-Theme `webcur` im Stil des data-al Design Systems (Teal-Palette, Nunito, Logo, Titelseite); Option „Folientitel im Beamer-Stil“ erzeugt Titelseite und Titelzeilen aus den Platzhaltern.
 
 - Desktop-GUI: Datei per Drag & Drop oder Dialog, Modus und Theme wählen, Umwandeln im Hintergrund mit Fortschritt und Hinweisliste, PDF erstellen, Ordner/PDF öffnen, mit pdfpc präsentieren, helles/dunkles Design, Vollbild (F11), gespeicherte Einstellungen.

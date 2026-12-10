@@ -9,7 +9,8 @@ from pptx.enum.chart import XL_CHART_TYPE
 from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE, MSO_SHAPE_TYPE, PP_PLACEHOLDER
 from pptx.oxml.ns import qn
 
-from src.converter.animations import AnimationPlan, overlay_spec
+from src.converter import effects
+from src.converter.animations import ANIMATED_ENTRANCES, AnimationPlan, overlay_spec
 from src.converter.latex import EMU_PER_CM, color_name, define_color, escape
 from src.converter.links import LinkResolver
 from src.converter.options import ConversionOptions, Mode
@@ -206,6 +207,9 @@ class ShapeConverter:
         linked = self.ctx.links.wrap(self._click(shape), self.ctx.slide.part, box_ref)
         if linked != box_ref:
             content = f"\\begin{{lrbox}}{{\\bmulinkbox}}{content}\\end{{lrbox}}{linked}"
+        if self.ctx.options.mode == Mode.EFFECTS:
+            self._place_effects(shape, box, content)
+            return
         plan = self.ctx.plan
         first, hidden = plan.visibility((shape.shape_id, None))
         last = None if hidden is None else hidden - 1
@@ -229,6 +233,96 @@ class ShapeConverter:
             spec = overlay_spec(lo, hi) or None
             moved = Box(round(x, 3), round(y, 3), box.w, box.h)
             self.ctx.blocks.append(_block(moved, content, spec))
+
+    # ------------------------------------------------------------ effects
+    def _place_effects(self, shape, box: Box, content: str) -> None:
+        """Effects mode: smooth animations (animate) and click triggers (ocgx2)."""
+        plan = self.ctx.plan
+        spid = shape.shape_id
+        content = self._trigger_link(spid, content)
+        first, hidden = plan.visibility((spid, None))
+        last = None if hidden is None else hidden - 1
+        events: dict[int, list] = {}
+        entrance = plan.entrances.get((spid, None))
+        if entrance is not None and entrance.kind in ANIMATED_ENTRANCES:
+            events.setdefault(first, []).append(entrance)
+        for motion in plan.motions.get(spid, []):
+            events.setdefault(motion.step, []).append(motion)
+        for spin in plan.spins.get(spid, []):
+            events.setdefault(spin.step, []).append(spin)
+        if not events:
+            self._add_effect_block(spid, box, content, overlay_spec(first, last))
+            return
+
+        state = effects.State()
+        start = first
+        for step in sorted(events):
+            if last is not None and step > last:
+                break
+            if step > start:
+                self._add_static(spid, box, content, state, start, step - 1)
+            animation = effects.Animation(
+                events[step],
+                state,
+                self.ctx.slide_width_cm,
+                self.ctx.slide_height_cm,
+                box.y,
+                box.h,
+            )
+            if step >= first:
+                (x, y, w), latex = effects.render(
+                    content, animation.poses(), box.x, box.y, box.w, box.h, animated=True
+                )
+                self._add_effect_block(
+                    spid, Box(round(x, 3), round(y, 3), round(w, 3), box.h), latex, str(step)
+                )
+            state = animation.after()
+            start = max(step + 1, first)
+        end = plan.step_count if last is None else min(last, plan.step_count)
+        if start <= end:
+            self._add_static(spid, box, content, state, start, last)
+
+    def _add_static(self, spid, box: Box, content: str, state, first: int, last) -> None:
+        spec = overlay_spec(first, last)
+        if not state.rotation % 360:
+            moved = Box(round(box.x + state.dx, 3), round(box.y + state.dy, 3), box.w, box.h)
+            self._add_effect_block(spid, moved, content, spec)
+            return
+        pose = effects.Pose(state.dx, state.dy, state.rotation)
+        (x, y, w), latex = effects.render(
+            content, [pose], box.x, box.y, box.w, box.h, animated=False
+        )
+        self._add_effect_block(spid, Box(round(x, 3), round(y, 3), round(w, 3), box.h), latex, spec)
+
+    def _add_effect_block(self, spid: int, box: Box, content: str, spec: str | None) -> None:
+        action = self.ctx.plan.triggers.get((spid, None))
+        if action is not None:
+            layer = self._layer(spid)
+            visible = 0 if action.show else 1
+            content = f"\\begin{{ocg}}{{{layer}}}{{{layer}}}{{{visible}}}{content}\\end{{ocg}}"
+        if spec and spec != "0" and "animateinline" in content:
+            # onlyenv typesets hidden steps into a discarded box, which would leave
+            # dangling form fields of the animation behind; \only skips them.
+            self.ctx.blocks.append(f"\\only<{spec}>{{{_block(box, content, None)}}}")
+            return
+        self.ctx.blocks.append(_block(box, content, spec))
+
+    def _layer(self, spid: int) -> str:
+        return f"bmuF{self.ctx.number}S{spid}"
+
+    def _trigger_link(self, spid: int, content: str) -> str:
+        """Clicking a trigger shape shows or hides the layers of its targets."""
+        actions = self.ctx.plan.triggered_by(spid)
+        if not actions:
+            return content
+        shown = " ".join(self._layer(t[0]) for t, show in actions if show and t[1] is None)
+        hidden = " ".join(self._layer(t[0]) for t, show in actions if not show and t[1] is None)
+        if any(t[1] is not None for t, _ in actions):
+            self.ctx.report.warn("Klick-Trigger für einzelne Absätze wird nicht unterstützt.")
+        return (
+            f"\\begin{{lrbox}}{{\\bmutriggerbox}}{content}\\end{{lrbox}}"
+            f"\\setocgs{{}}{{{shown}}}{{{hidden}}}{{\\usebox{{\\bmutriggerbox}}}}"
+        )
 
     @staticmethod
     def _click(shape):
