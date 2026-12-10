@@ -1,17 +1,27 @@
 # Changelog
 
+## SemVer v0.1.3
+
+- 2026-12-10 (65b188e): fix: fix markdownlint error in README.md
+
 ## SemVer v0.1.2
 
-- 2026-12-10 (c55a959): feat: add icon file
+- 2026-12-10 (c05e8bb): Merge pull request #13 from TGBox/feature/exe-build
+- 2026-12-10 (82386d6): Merge pull request #12 from TGBox/main
+- 2026-12-10 (b60e3b1): Merge pull request #11 from TGBox/feature/effects-mode
+- 2026-12-10 (b363812): Merge pull request #10 from TGBox/main
+- 2026-12-10 (3566fe4): Merge pull request #9 from TGBox/main
+- 2026-12-10 (a9e0b31): Merge branch 'feature/exe-build' into main
+- 2026-12-10 (264bd13): Merge pull request #8 from TGBox/main
+- 2026-12-10 (92ce423): Merge branch 'feature/effects-mode' into main
+- 2026-12-10 (5909c45): Merge pull request #7 from TGBox/effect-mode
+- 2026-12-10 (ab36759): feat: add icon file
 
 ## SemVer v0.1.1
 
+- 2026-12-10 (0ccd183): Add PyInstaller spec with app icon for the Windows build
+- 2026-12-10 (4f9f5d2): Add effects mode: smooth animations and click triggers for Acrobat Reader
 - 2026-12-10 (1c9c842): fix: fix markdownlint errors in README.md
-- Effektmodus für Acrobat Reader: Eingangseffekte Verblassen, Wischen, Zoomen und Hereinfliegen, Drehen und Bewegungspfade als flüssige Animation (`animate`), Klick-Trigger als ein- und ausblendbare Ebenen (`ocgx2`).
-
-- PyInstaller-Spec `BeamMeUp.spec` für eine Windows-.exe mit App-Icon; Themes und python-pptx-Vorlagen werden mitgepackt, pdflatex läuft ohne Konsolenfenster.
-
-- Beamer-Theme `webcur` im Stil des data-al Design Systems (Teal-Palette, Nunito, Logo, Titelseite); Option „Folientitel im Beamer-Stil“ erzeugt Titelseite und Titelzeilen aus den Platzhaltern.
 
 ## SemVer v0.1.0
 

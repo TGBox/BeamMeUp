@@ -61,6 +61,7 @@ erscheint (Paket `animate`). Klick-Trigger blenden Ebenen ein und aus (Paket
 `ocgx2`), dafür entsteht kein zusätzlicher Klickschritt. Viewer ohne JavaScript
 zeigen den Endzustand der Animation. MiKTeX installiert `animate` und `ocgx2`
 beim ersten Kompilieren nach.
+
 ## Windows-Programm (.exe) bauen
 
 ```powershell
