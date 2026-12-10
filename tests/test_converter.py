@@ -5,7 +5,7 @@ import pytest
 from src.converter import ConversionOptions, Mode, convert
 from src.converter.animations import overlay_spec
 from src.converter.compile import compile_pdf, find_pdflatex
-from src.converter.latex import escape
+from src.converter.latex import escape, unicode_declarations
 from tests.fixtures.make_fixtures import make_all
 
 # Expected PDF pages per fixture: hidden slide skipped, one page per overlay step.
@@ -74,3 +74,18 @@ def test_compiles_to_pdf(fixtures: dict[str, Path], tmp_path: Path, case: str, m
     outcome = compile_pdf(result.tex_path)
     assert outcome.success, outcome.log_path.read_text("latin-1")[-3000:]
     assert outcome.pages == EXPECTED_PAGES[case]
+
+
+def test_unicode_symbols_are_declared() -> None:
+    declarations, unknown = unicode_declarations("a → ⇄ ✓ α Ω „x“ – 🐍")
+    joined = "\n".join(declarations)
+    assert r"\DeclareUnicodeCharacter{21C4}{\ensuremath{\rightleftarrows}}" in joined
+    assert r"\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}" in joined
+    assert r"\DeclareUnicodeCharacter{03A9}{\ensuremath{\Omega}}" in joined
+    assert "201E" not in joined  # „ works natively
+    assert unknown == ["🐍"]
+
+
+def test_unknown_characters_are_reported(fixtures: dict[str, Path], tmp_path: Path) -> None:
+    result = convert(fixtures["text"], tmp_path)
+    assert any("U+1F40D" in warning.message for warning in result.warnings)

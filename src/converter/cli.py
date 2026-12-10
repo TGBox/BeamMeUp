@@ -21,11 +21,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--ausgeblendete", action="store_true", help="Ausgeblendete Folien übernehmen"
     )
+    parser.add_argument(
+        "--beamer-titel",
+        action="store_true",
+        help="Folientitel als Beamer-Titel setzen (Theme bestimmt das Aussehen)",
+    )
     parser.add_argument("--pdf", action="store_true", help="Anschließend mit pdflatex kompilieren")
     args = parser.parse_args(argv)
 
     target = args.ziel or args.pptx.with_name(args.pptx.stem + "_beamer")
-    options = ConversionOptions(mode=Mode(args.modus), include_hidden_slides=args.ausgeblendete)
+    options = ConversionOptions(
+        mode=Mode(args.modus),
+        include_hidden_slides=args.ausgeblendete,
+        use_frame_titles=args.beamer_titel,
+    )
     result = convert(args.pptx, target, options)
     print(f"LaTeX-Datei geschrieben: {result.tex_path}")
     for warning in result.warnings:

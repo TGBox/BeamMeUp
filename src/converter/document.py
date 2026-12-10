@@ -6,7 +6,7 @@ from pptx import Presentation
 from pptx.oxml.ns import qn
 
 from src.converter.animations import build_plan
-from src.converter.latex import EMU_PER_CM, escape
+from src.converter.latex import EMU_PER_CM, define_color, escape, unicode_declarations
 from src.converter.links import LinkResolver
 from src.converter.options import ConversionOptions, Mode
 from src.converter.report import ConversionResult, Report
@@ -67,6 +67,7 @@ def _preamble(ratio: int, options: ConversionOptions) -> str:
         r"\usetikzlibrary{shapes.geometric,shapes.arrows}",
         r"\usepackage{pgfplots}",
         r"\pgfplotsset{compat=1.18}",
+        r"\newsavebox{\bmulinkbox}",
     ]
     if options.mode != Mode.COMPATIBLE:
         lines.append(r"\usepackage{multimedia}")
@@ -78,6 +79,36 @@ def _preamble(ratio: int, options: ConversionOptions) -> str:
             r"\setbeameroption{show notes on second screen=right}",
         ]
     return "\n".join(lines)
+
+
+def _background(slide, theme: ThemeColors, output_dir: Path, number: int) -> list[str]:
+    """Commands that set the slide background (own, layout or master) for one frame."""
+    for source in (slide, slide.slide_layout, slide.slide_layout.slide_master):
+        background = source._element.find(f"{qn('p:cSld')}/{qn('p:bg')}")
+        if background is None:
+            continue
+        properties = background.find(qn("p:bgPr"))
+        if properties is not None:
+            blip = properties.find(f"{qn('a:blipFill')}/{qn('a:blip')}")
+            if blip is not None and blip.get(qn("r:embed")):
+                image = source.part.related_part(blip.get(qn("r:embed")))
+                extension = str(image.partname).rsplit(".", 1)[-1].lower()
+                if extension not in ("png", "jpg", "jpeg", "pdf"):
+                    return []
+                images = output_dir / "bilder"
+                images.mkdir(exist_ok=True)
+                name = f"hintergrund_folie{number}.{extension}"
+                (images / name).write_bytes(image.blob)
+                size = "width=\\paperwidth,height=\\paperheight"
+                return [f"\\usebackgroundtemplate{{\\includegraphics[{size}]{{bilder/{name}}}}}"]
+            color = theme.from_element(properties.find(qn("a:solidFill")))
+        else:
+            color = theme.from_element(background.find(qn("p:bgRef")))
+        if color is None or color == "FFFFFF":
+            return []
+        definition, name = define_color(color)
+        return [definition, f"\\setbeamercolor{{background canvas}}{{bg={name}}}"]
+    return []
 
 
 def _notes(slide) -> str:
@@ -148,7 +179,11 @@ def convert(
             slide_height_cm=presentation.slide_height / EMU_PER_CM * scale,
         )
         ShapeConverter(context, scale).convert_all()
-        frame = [f"% Folie {number}", f"\\begin{{frame}}[label=folie{number}]"]
+        background = _background(slide, theme, output_dir, number)
+        frame = [f"% Folie {number}"]
+        if background:
+            frame += ["{", *background]
+        frame.append(f"\\begin{{frame}}[label=folie{number}]")
         if options.mode != Mode.COMPATIBLE:
             frame += transition_commands(slide, report)
         if context.title:
@@ -161,11 +196,22 @@ def convert(
         if notes:
             frame.append(notes)
         frame.append("\\end{frame}")
+        if background:
+            frame.append("}")
         body.append("\n".join(frame))
     report.slide = None
 
+    declarations, unknown = unicode_declarations("\n".join(body))
+    if unknown:
+        characters = ", ".join(f"{char} (U+{ord(char):04X})" for char in unknown)
+        report.warn(f"Zeichen ohne LaTeX-Entsprechung werden als Kästchen gezeigt: {characters}")
     document = "\n\n".join(
-        [_preamble(ratio, options), "\\begin{document}", *body, "\\end{document}"]
+        [
+            "\n".join([_preamble(ratio, options), *declarations]),
+            "\\begin{document}",
+            *body,
+            "\\end{document}",
+        ]
     )
     for warning in report.warnings:
         document += f"\n% BeamMeUp: {warning}"

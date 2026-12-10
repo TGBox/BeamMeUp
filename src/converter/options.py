@@ -17,3 +17,6 @@ class ConversionOptions:
     mode: Mode = Mode.PRESENTER
     include_hidden_slides: bool = False
     beamer_theme: str = "default"
+    # True: slide titles become Beamer frame titles (theme decides the look).
+    # False: titles stay where they are in PowerPoint (original look).
+    use_frame_titles: bool = False
