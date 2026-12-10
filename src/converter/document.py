@@ -1,5 +1,6 @@
 """Builds the complete Beamer document from a presentation."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 from pptx import Presentation
@@ -122,9 +123,15 @@ def _notes(slide) -> str:
 
 
 def convert(
-    pptx_path: Path | str, output_dir: Path | str, options: ConversionOptions | None = None
+    pptx_path: Path | str,
+    output_dir: Path | str,
+    options: ConversionOptions | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> ConversionResult:
-    """Convert a .pptx file into a Beamer project inside output_dir."""
+    """Convert a .pptx file into a Beamer project inside output_dir.
+
+    progress, if given, is called with (finished slides, total slides).
+    """
     options = options or ConversionOptions()
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -159,7 +166,9 @@ def convert(
         )
 
     body: list[str] = []
-    for number, slide in slides:
+    for done, (number, slide) in enumerate(slides):
+        if progress is not None:
+            progress(done, len(slides))
         report.slide = number
         section = sections.get(str(slide.slide_id))
         if section is not None:
@@ -200,6 +209,8 @@ def convert(
             frame.append("}")
         body.append("\n".join(frame))
     report.slide = None
+    if progress is not None:
+        progress(len(slides), len(slides))
 
     declarations, unknown = unicode_declarations("\n".join(body))
     if unknown:

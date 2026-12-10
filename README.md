@@ -28,6 +28,14 @@ uv run build
 uv run convert vortrag.pptx [zielordner] [--modus presenter|effects|compatible] [--pdf]
 ```
 
+## Bedienung
+
+Nach `uv run main` die .pptx-Datei ins Fenster ziehen oder über „Durchsuchen …“ wählen,
+Modus und Beamer-Theme auswählen und auf **Umwandeln** klicken. Das Ergebnis landet
+standardmäßig im Ordner `<name>_beamer` neben der Präsentation. Danach lassen sich Ordner
+und PDF direkt öffnen oder (im Präsentermodus, falls installiert) mit pdfpc präsentieren.
+Unter **Ansicht** gibt es das dunkle Design und den Vollbildmodus (F11).
+
 ## Modi
 
 | Modus | Viewer | Inhalt |
@@ -51,12 +59,14 @@ BeamMeUp/
 ├── src/
 │   ├── __init__.py
 │   ├── converter/      # PowerPoint → Beamer (ohne GUI)
+│   ├── gui/            # PySide6-Oberfläche (Hauptfenster, Worker-Thread, Designs)
 │   ├── main.py
 │   ├── build.py
 │   └── tools.py
 ├── tests/
 │   ├── fixtures/       # Erzeugt die Test-Präsentationen
 │   ├── test_converter.py
+│   ├── test_gui.py
 │   └── test_main.py
 ├── pyproject.toml
 └── README.md

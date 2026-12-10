@@ -1,23 +1,17 @@
 import sys
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow
+from PySide6.QtWidgets import QApplication
 
-
-class MainWindow(QMainWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("BeamMeUp")
-        self.resize(800, 600)
-        label = QLabel("Hallo aus BeamMeUp!", alignment=Qt.AlignmentFlag.AlignCenter)
-        self.setCentralWidget(label)
+from src.gui.main_window import MainWindow
 
 
 def main() -> None:
     app = QApplication(sys.argv)
+    app.setApplicationName("BeamMeUp")
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
+
 
 if __name__ == "__main__":
     main()
