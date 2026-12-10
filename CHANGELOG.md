@@ -6,6 +6,8 @@
 
 ## Unreleased
 
+- Desktop-GUI: Datei per Drag & Drop oder Dialog, Modus und Theme wählen, Umwandeln im Hintergrund mit Fortschritt und Hinweisliste, PDF erstellen, Ordner/PDF öffnen, mit pdfpc präsentieren, helles/dunkles Design, Vollbild (F11), gespeicherte Einstellungen.
+
 - Konverter-Kern PowerPoint → Beamer mit Kommandozeile (`uv run convert`): Text, Listen, Tabellen, Bilder, Formen, Diagramme, Notizen, Abschnitte, Animationen als Overlays, Übergänge, Links und Videos.
 
 - 2026-12-10 (734f141): Initial commit
