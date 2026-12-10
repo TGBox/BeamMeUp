@@ -1,5 +1,6 @@
 """Builds the complete Beamer document from a presentation."""
 
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 
@@ -112,6 +113,23 @@ def _background(slide, theme: ThemeColors, output_dir: Path, number: int) -> lis
     return []
 
 
+THEMES_DIR = Path(__file__).parent / "themes"
+
+
+def bundled_themes() -> list[str]:
+    """Names of the Beamer themes shipped with BeamMeUp (e.g. 'webcur')."""
+    return sorted(
+        path.stem.removeprefix("beamertheme") for path in THEMES_DIR.glob("beamertheme*.sty")
+    )
+
+
+def _copy_theme(name: str, output_dir: Path) -> None:
+    """Copy a bundled theme and its assets next to the generated .tex file."""
+    for path in THEMES_DIR.iterdir():
+        if path.name == f"beamertheme{name}.sty" or path.name.startswith(f"{name}-"):
+            shutil.copyfile(path, output_dir / path.name)
+
+
 def _notes(slide) -> str:
     if not slide.has_notes_slide:
         return ""
@@ -166,6 +184,7 @@ def convert(
         )
 
     body: list[str] = []
+    document_title: str | None = None
     for done, (number, slide) in enumerate(slides):
         if progress is not None:
             progress(done, len(slides))
@@ -197,6 +216,11 @@ def convert(
             frame += transition_commands(slide, report)
         if context.title:
             frame.append(f"\\frametitle{{{context.title}}}")
+        if context.title_page_title is not None:
+            document_title = document_title or context.title_page_title
+            frame.append(f"\\title{{{context.title_page_title}}}")
+            frame.append(f"\\subtitle{{{context.title_page_subtitle or ''}}}")
+            frame.append("\\titlepage")
         frame += [block for block in context.blocks if block]
         if plan.step_count > 1:
             # Makes sure Beamer creates every step, even if the last ones only hide content.
@@ -218,7 +242,13 @@ def convert(
         report.warn(f"Zeichen ohne LaTeX-Entsprechung werden als Kästchen gezeigt: {characters}")
     document = "\n\n".join(
         [
-            "\n".join([_preamble(ratio, options), *declarations]),
+            "\n".join(
+                [
+                    _preamble(ratio, options),
+                    *declarations,
+                    *([f"\\title{{{document_title}}}", "\\date{}"] if document_title else []),
+                ]
+            ),
             "\\begin{document}",
             *body,
             "\\end{document}",
@@ -226,6 +256,8 @@ def convert(
     )
     for warning in report.warnings:
         document += f"\n% BeamMeUp: {warning}"
+    if options.beamer_theme in bundled_themes():
+        _copy_theme(options.beamer_theme, output_dir)
     tex_path = output_dir / (Path(pptx_path).stem + ".tex")
     tex_path.write_text(document + "\n", encoding="utf-8")
     return ConversionResult(tex_path=tex_path, warnings=report.warnings)

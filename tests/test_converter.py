@@ -89,3 +89,17 @@ def test_unicode_symbols_are_declared() -> None:
 def test_unknown_characters_are_reported(fixtures: dict[str, Path], tmp_path: Path) -> None:
     result = convert(fixtures["text"], tmp_path)
     assert any("U+1F40D" in warning.message for warning in result.warnings)
+
+
+@pytest.mark.skipif(find_pdflatex() is None, reason="pdflatex (MiKTeX/TeX Live) not installed")
+def test_webcur_theme_compiles(fixtures: dict[str, Path], tmp_path: Path) -> None:
+    options = ConversionOptions(beamer_theme="webcur", use_frame_titles=True)
+    result = convert(fixtures["text"], tmp_path, options)
+    source = result.tex_path.read_text(encoding="utf-8")
+    assert r"\usetheme{webcur}" in source
+    assert r"\titlepage" in source
+    assert (tmp_path / "beamerthemewebcur.sty").is_file()
+    assert (tmp_path / "webcur-logo.pdf").is_file()
+    outcome = compile_pdf(result.tex_path)
+    assert outcome.success, outcome.log_path.read_text("latin-1")[-3000:]
+    assert outcome.pages == EXPECTED_PAGES["text"]

@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from src.converter import ConversionOptions, Mode
 from src.converter.compile import find_pdflatex
+from src.converter.document import bundled_themes
 from src.gui.styles import stylesheet
 from src.gui.worker import ConversionWorker, Job, JobResult
 
@@ -35,7 +36,16 @@ MODES = [
     (Mode.EFFECTS, "Effektmodus (Acrobat Reader)"),
     (Mode.COMPATIBLE, "Kompatibel (jeder PDF-Viewer)"),
 ]
-THEMES = ["default", "Madrid", "Berlin", "Warsaw", "CambridgeUS", "Boadilla", "Singapore"]
+THEMES = [
+    "default",
+    *bundled_themes(),
+    "Madrid",
+    "Berlin",
+    "Warsaw",
+    "CambridgeUS",
+    "Boadilla",
+    "Singapore",
+]
 
 
 def default_output_dir(pptx: Path) -> Path:
