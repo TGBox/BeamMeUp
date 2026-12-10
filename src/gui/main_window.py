@@ -143,6 +143,13 @@ class MainWindow(QMainWindow):
         self.theme_combo = QComboBox()
         self.theme_combo.addItems(THEMES)
         form.addRow("Beamer-Theme:", self.theme_combo)
+        self.frame_titles_check = QCheckBox(
+            "Folientitel im Beamer-Stil (Theme bestimmt Titelzeile)"
+        )
+        self.frame_titles_check.setToolTip(
+            "Aus: Titel bleiben an ihrer Position aus PowerPoint (Originallayout)."
+        )
+        form.addRow("", self.frame_titles_check)
         self.hidden_check = QCheckBox("Ausgeblendete Folien übernehmen")
         form.addRow("", self.hidden_check)
         self.pdf_check = QCheckBox("Anschließend PDF erstellen (pdflatex)")
@@ -265,6 +272,7 @@ class MainWindow(QMainWindow):
                 mode=self._mode(),
                 include_hidden_slides=self.hidden_check.isChecked(),
                 beamer_theme=self.theme_combo.currentText(),
+                use_frame_titles=self.frame_titles_check.isChecked(),
             ),
             build_pdf=self.pdf_check.isChecked() and self.pdf_check.isEnabled(),
         )
@@ -357,6 +365,7 @@ class MainWindow(QMainWindow):
         self.pdf_check.setChecked(
             self.settings.value("build_pdf", True, type=bool) and self.pdf_check.isEnabled()
         )
+        self.frame_titles_check.setChecked(self.settings.value("frame_titles", False, type=bool))
 
     def closeEvent(self, event) -> None:
         if self._thread is not None:
@@ -370,4 +379,5 @@ class MainWindow(QMainWindow):
         self.settings.setValue("mode", self._mode().value)
         self.settings.setValue("beamer_theme", self.theme_combo.currentText())
         self.settings.setValue("build_pdf", self.pdf_check.isChecked())
+        self.settings.setValue("frame_titles", self.frame_titles_check.isChecked())
         super().closeEvent(event)
